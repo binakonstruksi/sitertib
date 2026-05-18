@@ -56,13 +56,21 @@
       white-space: normal !important;
       overflow: hidden !important;
       padding: 14px 12px !important;
-      vertical-align: top !important;
+      vertical-align: middle !important;
       line-height: 1.5 !important;
       border: 1px solid #d1d5db !important;
       text-align: left !important;
       /* CRITICAL: Force minimum width per cell */
       min-width: 150px !important;
       width: 150px !important;
+    }
+    
+    /* MERAMPINGKAN KOLOM NO. (KOLOM PERTAMA) */
+    table td:first-child, table th:first-child {
+      min-width: 60px !important;
+      width: 60px !important;
+      text-align: center !important;
+      font-weight: bold !important;
     }
     
     table th { 
@@ -272,7 +280,7 @@
 
    <!-- Footer -->
    <footer id="app-footer" class="mx-4 my-4 bg-gray-800 text-gray-300 rounded-xl px-6 py-4 text-center text-xs">
-    © 2026. Database SI TERTIB. Bina Konstruksi Dinas PU Kota Bandar Lampung. Semua hak dilindungi.
+    © 2026. Database SI TERTIB. Bina Konstruksi Dinas PU Kota Bandar Lampung. Semua hak dinindungi.
    </footer>
   </div>
 
@@ -573,6 +581,7 @@ function isValidImageUrl(url) {
   }
 }
 
+// Menentukan apakah nama kolom mengacu kepada kolom Gambar/Foto
 function isImageColumn(header) {
   const h = (header || '').toLowerCase();
   return h.includes('foto') || h.includes('gambar') || h.includes('image') || h.includes('url gambar') || h.includes('url foto');
@@ -663,7 +672,6 @@ function openPopupFromUrl(url) {
     console.error('Invalid image URL:', url);
     return;
   }
-  // Tetap gunakan resolusi besar (w800) untuk popup window
   document.getElementById('popup-img').src = cleanImageUrl(url, 800);
   document.getElementById('popup').classList.remove('hidden');
 }
