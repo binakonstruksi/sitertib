@@ -73,6 +73,13 @@
       font-weight: bold !important;
     }
     
+    /* MERAMPINGKAN KOLOM USIA */
+    table td.col-usia, table th.col-usia {
+      min-width: 80px !important;
+      width: 80px !important;
+      text-align: center !important;
+    }
+    
     table th { 
       padding: 16px 12px !important;
       font-weight: 700 !important;
@@ -117,7 +124,7 @@
     <button onclick="switchTab('tk')" id="tab-tk" class="tab-active px-4 py-2 rounded-lg text-sm font-semibold transition">Tenaga Kerja Konstruksi</button>
     <button onclick="switchTab('pt')" id="tab-pt" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">Pegawai Terampil</button>
     <div class="relative">
-     <button onclick="toggleDropdown()" id="tab-pelatihan" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1">Daftar Pelatihan <i data-lucide="chevron-down" style="width:14px;height:14px;"></i></button>
+     <button onclick="toggleDropdown()" id="tab-pelatihan" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1">List Pelatihan <i data-lucide="chevron-down" style="width:14px;height:14px;"></i></button>
      <div id="dropdown-pelatihan" class="dropdown-menu absolute top-full left-0 mt-1 bg-white shadow-xl rounded-lg flex-col z-50 min-w-[280px] border">
       <button onclick="switchTab('smkk')" class="px-4 py-2 text-left text-sm hover:bg-blue-50 rounded-t-lg">Pelatihan SMKK</button>
       <button onclick="switchTab('tbg')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Tukang Bangunan Gedung</button>
@@ -255,7 +262,7 @@
     <!-- Infografis -->
     <div id="info-view" class="hidden bg-white rounded-xl shadow p-6">
      <h2 class="text-2xl font-bold text-gray-800 mb-6">Infografis Data SI TERTIB</h2>
-     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 shadow">
        <h3 class="text-lg font-bold text-gray-800 mb-4">Persebaran Alamat</h3>
        <div id="chart-alamat" class="text-center">
@@ -274,13 +281,20 @@
         <p class="text-gray-500 text-sm">Memuat data...</p>
        </div>
       </div>
+      <!-- INFOGRAFIS STATUS TENAGA KERJA BARU -->
+      <div class="bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg p-6 shadow">
+       <h3 class="text-lg font-bold text-gray-800 mb-4">Status Tenaga Kerja</h3>
+       <div id="chart-status-tenaga" class="text-center">
+        <p class="text-gray-500 text-sm">Memuat data...</p>
+       </div>
+      </div>
      </div>
     </div>
    </main>
 
    <!-- Footer -->
    <footer id="app-footer" class="mx-4 my-4 bg-gray-800 text-gray-300 rounded-xl px-6 py-4 text-center text-xs">
-    © 2026. Database SI TERTIB. Bina Konstruksi Dinas PU Kota Bandar Lampung. Semua hak dinindungi.
+    © 2026. Database SI TERTIB. Bina Konstruksi Dinas PU Kota Bandar Lampung. Semua hak dilindungi.
    </footer>
   </div>
 
@@ -597,7 +611,10 @@ function renderTable() {
   const visibleHeaders = getVisibleHeaders();
 
   const thead = document.getElementById('table-head');
-  thead.innerHTML = visibleHeaders.map(x => `<th class="px-3 py-2 text-left whitespace-nowrap border-b">${x.header}</th>`).join('');
+  thead.innerHTML = visibleHeaders.map(x => {
+    const isUsia = x.header.toLowerCase().includes('usia') || x.header.toLowerCase().includes('umur');
+    return `<th class="px-3 py-2 text-left whitespace-nowrap border-b ${isUsia ? 'col-usia' : ''}">${x.header}</th>`;
+  }).join('');
 
   const tbody = document.getElementById('table-body');
   if (pageData.length === 0) {
@@ -611,6 +628,11 @@ function renderTable() {
         if (shouldHideColumn(headers[i])) return;
         const td = document.createElement('td');
         td.className = 'px-3 py-2';
+        
+        const hdrName = (headers[i] || '').toLowerCase();
+        if (hdrName.includes('usia') || hdrName.includes('umur')) {
+          td.classList.add('col-usia');
+        }
         
         if (isImageColumn(headers[i])) {
           if (isValidImageUrl(cell)) {
@@ -754,7 +776,9 @@ async function loadInfografis() {
     const alamatIdx = headers.findIndex(h => h.toLowerCase().includes('alamat'));
     const pelatihanIdx = headers.findIndex(h => h.toLowerCase().includes('riwayat pelatihan'));
     const sertifikatIdx = headers.findIndex(h => h.toLowerCase().includes('sertifikat'));
+    const statusIdx = headers.findIndex(h => h.toLowerCase().includes('status'));
 
+    // Persebaran Alamat
     if (alamatIdx >= 0) {
       const alamatCounts = {};
       data.forEach(row => {
@@ -771,6 +795,7 @@ async function loadInfografis() {
       document.getElementById('chart-alamat').innerHTML = chartAlamatHtml || '<p class="text-gray-500">Tidak ada data</p>';
     }
 
+    // Riwayat Pelatihan
     if (pelatihanIdx >= 0) {
       const pelatihanCounts = {};
       data.forEach(row => {
@@ -787,6 +812,7 @@ async function loadInfografis() {
       document.getElementById('chart-pelatihan').innerHTML = chartPelatihanHtml || '<p class="text-gray-500">Tidak ada data</p>';
     }
 
+    // Status Sertifikat
     if (sertifikatIdx >= 0) {
       const sertifikatCounts = {};
       data.forEach(row => {
@@ -802,8 +828,29 @@ async function loadInfografis() {
       ).join('');
       document.getElementById('chart-sertifikat').innerHTML = chartSertifikatHtml || '<p class="text-gray-500">Tidak ada data</p>';
     }
+
+    // Status Tenaga Kerja (Baru)
+    if (statusIdx >= 0) {
+      const statusCounts = {};
+      data.forEach(row => {
+        const status = row[statusIdx]?.trim() || 'Tidak ada';
+        statusCounts[status] = (statusCounts[status] || 0) + 1;
+      });
+      const topStatus = Object.entries(statusCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const chartStatusHtml = topStatus.map(([k, v]) => 
+        `<div class="mb-3 text-left">
+          <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${k}</span><span class="text-amber-600 font-bold">${v}</span></div>
+          <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width:${v/Math.max(...topStatus.map(x=>x[1]))*100}%"></div></div>
+        </div>`
+      ).join('');
+      document.getElementById('chart-status-tenaga').innerHTML = chartStatusHtml || '<p class="text-gray-500">Tidak ada data</p>';
+    } else {
+      document.getElementById('chart-status-tenaga').innerHTML = '<p class="text-gray-500">Kolom Status tidak ditemukan</p>';
+    }
+
   } catch(e) {
     document.getElementById('chart-alamat').innerHTML = '<p class="text-red-400 text-sm">Error memuat data</p>';
+    document.getElementById('chart-status-tenaga').innerHTML = '<p class="text-red-400 text-sm">Error memuat data</p>';
   }
 }
 
@@ -978,7 +1025,10 @@ function renderHomeTable() {
   const visibleHeaders = window.homeHeaders.map((h, i) => ({ header: h, index: i })).filter(x => !shouldHideColumn(x.header));
 
   const thead = document.getElementById('home-table-head');
-  thead.innerHTML = visibleHeaders.map(x => `<th class="px-3 py-2 text-left whitespace-nowrap border-b">${x.header}</th>`).join('');
+  thead.innerHTML = visibleHeaders.map(x => {
+    const isUsia = x.header.toLowerCase().includes('usia') || x.header.toLowerCase().includes('umur');
+    return `<th class="px-3 py-2 text-left whitespace-nowrap border-b ${isUsia ? 'col-usia' : ''}">${x.header}</th>`;
+  }).join('');
 
   const tbody = document.getElementById('home-table-body');
   if (pageData.length === 0) {
@@ -992,6 +1042,11 @@ function renderHomeTable() {
         if (shouldHideColumn(window.homeHeaders[i])) return;
         const td = document.createElement('td');
         td.className = 'px-3 py-2';
+        
+        const hdrName = (window.homeHeaders[i] || '').toLowerCase();
+        if (hdrName.includes('usia') || hdrName.includes('umur')) {
+          td.classList.add('col-usia');
+        }
         
         if (isImageColumn(window.homeHeaders[i])) {
           if (isValidImageUrl(cell)) {
