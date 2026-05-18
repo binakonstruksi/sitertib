@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SI TERTIB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js" onerror="console.warn('Local element_sdk.js not found, using fallback')"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript" onerror="console.warn('Local data_sdk.js not found, using fallback')"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .tab-active { background: #1e40af; color: white; }
+    .tab-inactive { background: #e2e8f0; color: #334155; }
+    .popup-overlay { background: rgba(0,0,0,0.6); }
+    @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .popup-anim { animation: popIn 0.3s ease; }
+    .dropdown-menu { display: none; }
+    .dropdown-menu.show { display: flex; }
+    
+    /* Table cell wrapping fix - AGGRESSIVE WITH WIDTH CONSTRAINT */
+    .overflow-x-auto {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    table { 
+      table-layout: fixed !important;
+      width: 100% !important;
+      border-collapse: collapse !important;
+      background: white;
+      word-break: break-word !important;
+      border-spacing: 0 !important;
+    }
+    
+    table thead {
+      display: table-header-group !important;
+      background: #e5e7eb !important;
+    }
+    
+    table tbody {
+      display: table-row-group !important;
+    }
+    
+    table tr {
+      display: table-row !important;
+      height: auto !important;
+    }
+    
+    table td, table th { 
+      display: table-cell !important;
+      word-wrap: break-word !important;
+      overflow-wrap: break-word !important;
+      word-break: break-word !important;
+      white-space: normal !important;
+      overflow: hidden !important;
+      padding: 14px 12px !important;
+      vertical-align: top !important;
+      line-height: 1.5 !important;
+      border: 1px solid #d1d5db !important;
+      text-align: left !important;
+      /* CRITICAL: Force minimum width per cell */
+      min-width: 150px !important;
+      width: 150px !important;
+    }
+    
+    table th { 
+      padding: 16px 12px !important;
+      font-weight: 700 !important;
+      background: #e5e7eb !important;
+      border: 1px solid #9ca3af !important;
+      position: relative !important;
+    }
+    
+    table tbody tr {
+      border-bottom: 1px solid #d1d5db !important;
+    }
+    
+    table tbody tr:hover {
+      background-color: #eff6ff !important;
+    }
+    
+    table img {
+      max-width: 100% !important;
+      height: auto !important;
+      display: block !important;
+    }
+  </style>
+ </head>
+ <body class="h-full bg-gray-100 overflow-auto">
+  <div class="w-full min-h-full flex flex-col">
+   <!-- Header -->
+   <header id="app-header" class="mx-4 mt-4 bg-blue-700 text-white rounded-2xl px-6 py-5 shadow-lg">
+    <div class="flex items-center gap-4">
+     <div class="bg-white rounded-lg p-3 flex-shrink-0">
+      <img id="header-logo" src="https://storage.tally.so/private/LOGO-SI-TERTIB.png?id=NELlOl&amp;accessToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Ik5FTGxPbCIsImZvcm1JZCI6ImFRQURseSIsImlhdCI6MTc3OTAzMzY2Mn0.UAW3oh9arUr-WLyzNFvlULwaDlWQ56oOVEVVZLyMqwc&amp;signature=7405f0900fd5e9fd75003b0441ed1d4e3d69758a6121afe800f5110e0847f496" alt="Logo SI TERTIB" class="h-20 w-20 object-contain" loading="lazy">
+     </div>
+     <div>
+      <h1 id="header-title" class="text-2xl md:text-3xl font-bold">SI TERTIB</h1>
+      <p class="text-blue-100 text-sm">Sistem Informasi Tenaga Kerja Konstruksi Terlatih dan Bersertifikat</p>
+     </div>
+    </div>
+   </header>
+
+   <!-- Tabs -->
+   <nav class="mx-4 mt-4 flex flex-wrap gap-1 relative">
+    <button onclick="switchTab('home')" id="tab-home" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">Home</button>
+    <button onclick="switchTab('tk')" id="tab-tk" class="tab-active px-4 py-2 rounded-lg text-sm font-semibold transition">Tenaga Kerja Konstruksi</button>
+    <button onclick="switchTab('pt')" id="tab-pt" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">Pegawai Terampil</button>
+    <div class="relative">
+     <button onclick="toggleDropdown()" id="tab-pelatihan" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1">Daftar Pelatihan <i data-lucide="chevron-down" style="width:14px;height:14px;"></i></button>
+     <div id="dropdown-pelatihan" class="dropdown-menu absolute top-full left-0 mt-1 bg-white shadow-xl rounded-lg flex-col z-50 min-w-[280px] border">
+      <button onclick="switchTab('smkk')" class="px-4 py-2 text-left text-sm hover:bg-blue-50 rounded-t-lg">Pelatihan SMKK</button>
+      <button onclick="switchTab('tbg')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Tukang Bangunan Gedung</button>
+      <button onclick="switchTab('tpbg')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Tukang Plester Bangunan Gedung</button>
+      <button onclick="switchTab('tbr')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Tukang Teknis Baja Ringan</button>
+      <button onclick="switchTab('ppj')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Pengawas Pelaksana Jalan</button>
+      <button onclick="switchTab('pbg')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Pengawas Bangunan Gedung</button>
+      <button onclick="switchTab('mk')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Manajemen Konstruksi</button>
+      <button onclick="switchTab('tc')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Tukang Cat</button>
+      <button onclick="switchTab('sv')" class="px-4 py-2 text-left text-sm hover:bg-blue-50">Pelatihan Surveyor</button>
+      <button onclick="switchTab('tu')" class="px-4 py-2 text-left text-sm hover:bg-blue-50 rounded-b-lg">Pelatihan Tukang Ubin/Mortar</button>
+     </div>
+    </div>
+    <button onclick="switchTab('info')" id="tab-info" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">Infografis</button>
+   </nav>
+
+   <!-- Content -->
+   <main class="mx-4 mt-4 flex-1">
+    <!-- Home View -->
+    <div id="home-view" class="hidden bg-white rounded-xl shadow p-4">
+     <!-- Controls -->
+     <div class="flex flex-wrap gap-3 mb-4 items-end">
+      <div>
+       <label class="text-xs font-medium text-gray-600">Tampilkan</label>
+       <select id="homePerPage" onchange="renderHomeTable()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+        <option value="all">Semua</option>
+       </select>
+      </div>
+      <div>
+       <label class="text-xs font-medium text-gray-600">Filter Alamat</label>
+       <select id="homeFilterAlamat" onchange="applyHomeFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="">-- Semua --</option>
+       </select>
+      </div>
+      <div>
+       <label class="text-xs font-medium text-gray-600">Filter Status</label>
+       <select id="homeFilterStatus" onchange="applyHomeFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="">-- Semua --</option>
+       </select>
+      </div>
+      <div>
+       <label class="text-xs font-medium text-gray-600">Filter Riwayat Pelatihan</label>
+       <select id="homeFilterRiwayat" onchange="applyHomeFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="">-- Semua --</option>
+       </select>
+      </div>
+      <div>
+       <label class="text-xs font-medium text-gray-600">Filter Sertifikat</label>
+       <select id="homeFilterSertifikat" onchange="applyHomeFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="">-- Semua --</option>
+       </select>
+      </div>
+      <div class="flex-1 min-w-[200px]">
+       <label class="text-xs font-medium text-gray-600">Pencarian Cepat</label>
+       <input id="homeSearchBox" type="text" placeholder="Ketik untuk mencari..." oninput="applyHomeFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1 w-full">
+      </div>
+      <button onclick="resetHomeFilters()" class="bg-red-500 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-red-600 mt-auto">Reset</button>
+     </div>
+     <!-- Table -->
+     <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+       <thead>
+        <tr id="home-table-head" class="bg-gray-200 text-black font-bold"></tr>
+       </thead>
+       <tbody id="home-table-body"></tbody>
+      </table>
+     </div>
+     <!-- Pagination -->
+     <div class="flex justify-between items-center mt-4 text-sm">
+      <span id="home-page-info" class="text-gray-600"></span>
+      <div class="flex gap-1" id="home-pagination"></div>
+     </div>
+    </div>
+
+    <!-- Table View -->
+    <div id="table-view" class="bg-white rounded-xl shadow p-4">
+     <!-- Title -->
+     <h2 id="table-title" class="text-xl font-bold text-gray-800 mb-4"></h2>
+     <!-- Controls -->
+     <div class="flex flex-wrap gap-3 mb-4 items-end">
+      <div>
+       <label class="text-xs font-medium text-gray-600">Tampilkan</label>
+       <select id="perPage" onchange="renderTable()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+        <option value="all">Semua</option>
+       </select>
+      </div>
+      <div>
+       <label class="text-xs font-medium text-gray-600">Filter Alamat</label>
+       <select id="filterAlamat" onchange="applyFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="">-- Semua --</option>
+       </select>
+      </div>
+      <div>
+       <label class="text-xs font-medium text-gray-600">Filter Riwayat Pelatihan</label>
+       <select id="filterRiwayat" onchange="applyFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="">-- Semua --</option>
+       </select>
+      </div>
+      <div>
+       <label class="text-xs font-medium text-gray-600">Filter Sertifikat</label>
+       <select id="filterSertifikat" onchange="applyFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1">
+        <option value="">-- Semua --</option>
+       </select>
+      </div>
+      <div class="flex-1 min-w-[200px]">
+       <label class="text-xs font-medium text-gray-600">Pencarian Cepat</label>
+       <input id="searchBox" type="text" placeholder="Ketik untuk mencari..." oninput="applyFilter()" class="block border rounded-lg px-3 py-1.5 text-sm mt-1 w-full">
+      </div>
+      <button onclick="resetFilters()" class="bg-red-500 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-red-600 mt-auto">Reset</button>
+     </div>
+     <!-- Table -->
+     <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+       <thead>
+        <tr id="table-head" class="bg-gray-200 text-black font-bold"></tr>
+       </thead>
+       <tbody id="table-body"></tbody>
+      </table>
+     </div>
+     <!-- Pagination -->
+     <div class="flex justify-between items-center mt-4 text-sm">
+      <span id="page-info" class="text-gray-600"></span>
+      <div class="flex gap-1" id="pagination"></div>
+     </div>
+    </div>
+
+    <!-- Infografis -->
+    <div id="info-view" class="hidden bg-white rounded-xl shadow p-6">
+     <h2 class="text-2xl font-bold text-gray-800 mb-6">Infografis Data SI TERTIB</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 shadow">
+       <h3 class="text-lg font-bold text-gray-800 mb-4">Persebaran Alamat</h3>
+       <div id="chart-alamat" class="text-center">
+        <p class="text-gray-500 text-sm">Memuat data...</p>
+       </div>
+      </div>
+      <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 shadow">
+       <h3 class="text-lg font-bold text-gray-800 mb-4">Riwayat Pelatihan</h3>
+       <div id="chart-pelatihan" class="text-center">
+        <p class="text-gray-500 text-sm">Memuat data...</p>
+       </div>
+      </div>
+      <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 shadow">
+       <h3 class="text-lg font-bold text-gray-800 mb-4">Status Sertifikat</h3>
+       <div id="chart-sertifikat" class="text-center">
+        <p class="text-gray-500 text-sm">Memuat data...</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+
+   <!-- Footer -->
+   <footer id="app-footer" class="mx-4 my-4 bg-gray-800 text-gray-300 rounded-xl px-6 py-4 text-center text-xs">
+    © 2026. Database SI TERTIB. Bina Konstruksi Dinas PU Kota Bandar Lampung. Semua hak dilindungi.
+   </footer>
+  </div>
+
+  <!-- Popup Window -->
+  <div id="popup" class="fixed inset-0 popup-overlay hidden z-[999] flex items-center justify-center p-4" onclick="closePopup(event)">
+   <div class="bg-white rounded-xl shadow-2xl p-4 popup-anim max-w-sm w-full" onclick="event.stopPropagation()">
+    <div class="flex justify-between items-center mb-3">
+     <span class="font-semibold text-gray-700">Foto Diri</span>
+     <button onclick="closePopup()" class="text-gray-400 hover:text-gray-700">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+     </button>
+    </div>
+    <img id="popup-img" src="" alt="Foto" class="w-full rounded-lg max-h-[350px] object-contain" loading="lazy" onerror="this.style.background='#e5e7eb';this.alt='Gambar tidak tersedia';">
+   </div>
+  </div>
+
+  <script>
+// SAFE FALLBACKS FOR CANVAS ELEMENTS SDKS
+if (typeof window.elementSdk === 'undefined') {
+  window.elementSdk = {
+    init: function(opts) {
+      console.log('Using Fallback for Element SDK');
+      if (opts && opts.onConfigChange) {
+        opts.onConfigChange(opts.defaultConfig || {});
+      }
+    },
+    setConfig: function() {}
+  };
+}
+if (typeof window.dataSdk === 'undefined') {
+  window.dataSdk = {
+    init: function(handler) {
+      console.log('Using Fallback for Data SDK');
+      return { isOk: true };
+    },
+    create: function() {
+      return { isOk: true };
+    }
+  };
+}
+
+const SPREADSHEET_ID = '2PACX-1vQJS4FpgwX8i-DjgVOx0dLq6FDLOPhqdFECU5ZqHOA86pq22RKZkPIlmYP4SoisOhCnPeeeXRGHUMNZ';
+const CONFIG_GID = '206056928';
+
+const SOURCES = {
+  home: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=275920014&single=true&output=csv`,
+  tk: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=0&single=true&output=csv`,
+  pt: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=876858996&single=true&output=csv`,
+  smkk: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=673472833&single=true&output=csv`,
+  tbg: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=51747870&single=true&output=csv`,
+  tpbg: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=1361206464&single=true&output=csv`,
+  tbr: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=242774458&single=true&output=csv`,
+  ppj: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=1954044900&single=true&output=csv`,
+  pbg: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=2037670150&single=true&output=csv`,
+  mk: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=25694037&single=true&output=csv`,
+  tc: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=151242960&single=true&output=csv`,
+  sv: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=1609382229&single=true&output=csv`,
+  tu: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=1901573290&single=true&output=csv`,
+  info: `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=275920014&single=true&output=csv`,
+};
+
+const PREDEFINED_TABS = ['home', 'tk', 'pt', 'smkk', 'tbg', 'tpbg', 'tbr', 'ppj', 'pbg', 'mk', 'tc', 'sv', 'tu', 'info'];
+let dynamicTabs = {};
+let currentTab = 'tk';
+let rawData = [];
+let headers = [];
+let filteredData = [];
+let currentPage = 1;
+
+// FUNGSI UTAMA: Konversi ID Sharing Google Drive agar aman & ter-preview lancar di web browser/iframe
+function cleanImageUrl(url, size = 800) {
+  if (!url) return '';
+  const trimmed = url.trim();
+  const driveMatch = trimmed.match(/(?:\/d\/|id=)([\w-]+)/);
+  if (driveMatch && driveMatch[1]) {
+    return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w${size}`;
+  }
+  return trimmed;
+}
+
+function parseCSV(text) {
+  const lines = [];
+  let current = '';
+  let inQuotes = false;
+  
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') { 
+      inQuotes = !inQuotes;
+      current += ch;
+    }
+    else if (ch === '\n' && !inQuotes) { 
+      lines.push(current); 
+      current = ''; 
+    }
+    else { 
+      current += ch; 
+    }
+  }
+  if (current) lines.push(current);
+  
+  return lines.map(line => {
+    const cols = [];
+    let cell = '';
+    let inQuotes = false;
+    let i = 0;
+    
+    while (i < line.length) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cell += '"';
+          i += 2;
+        } else {
+          inQuotes = !inQuotes;
+          i++;
+        }
+      }
+      else if (ch === ',' && !inQuotes) {
+        cols.push(cell.trim());
+        cell = '';
+        i++;
+      }
+      else {
+        cell += ch;
+        i++;
+      }
+    }
+    cols.push(cell.trim());
+    return cols;
+  });
+}
+
+let DYNAMIC_SHEETS = {};
+
+function initDynamicTabs() {
+  updateDropdownMenu();
+}
+
+async function loadConfigSheet() {
+  const configUrl = `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=${CONFIG_GID}&single=true&output=csv`;
+  console.log('🔄 Fetching CONFIG sheet from:', configUrl);
+  
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(configUrl, { signal: controller.signal });
+    clearTimeout(timeoutId);
+    
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    
+    const text = await res.text();
+    if (!text || text.length < 10) return;
+    
+    const rows = parseCSV(text);
+    if (rows.length < 2) return;
+    
+    const headers = rows[0].map(h => h.trim().toLowerCase());
+    const tabIdIdx = headers.findIndex(h => h.includes('tab') && h.includes('id'));
+    const tabNameIdx = headers.findIndex(h => h.includes('tab') && h.includes('name'));
+    const gidIdx = headers.findIndex(h => h === 'gid' || h === 'sheet_id' || h.includes('gid'));
+    
+    if (tabIdIdx < 0 || tabNameIdx < 0 || gidIdx < 0) return;
+    
+    DYNAMIC_SHEETS = {};
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row || row.length === 0) continue;
+      
+      const tabId = (row[tabIdIdx] || '').trim();
+      const tabName = (row[tabNameIdx] || '').trim();
+      const gid = (row[gidIdx] || '').trim();
+      
+      if (!tabId || !tabName || !gid) continue;
+      if (!/^\d+$/.test(gid)) continue;
+      if (PREDEFINED_TABS.includes(tabId)) continue;
+      
+      DYNAMIC_SHEETS[tabId] = { name: tabName, gid: gid };
+      SOURCES[tabId] = `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=${gid}&single=true&output=csv`;
+    }
+  } catch(e) {
+    console.warn('CONFIG sheet loading failed (Using Predefined hardcoded tabs):', e.message);
+  }
+}
+
+async function loadData(tab) {
+  let url = SOURCES[tab];
+  if (!url && DYNAMIC_SHEETS[tab]) {
+    const dynamicSheet = DYNAMIC_SHEETS[tab];
+    url = `https://docs.google.com/spreadsheets/d/e/${SPREADSHEET_ID}/pub?gid=${dynamicSheet.gid}&single=true&output=csv`;
+  }
+  
+  if (!url) {
+    document.getElementById('table-body').innerHTML = '<tr><td colspan="20" class="text-center py-8 text-red-400">URL tidak ditemukan untuk tab ini</td></tr>';
+    return;
+  }
+  
+  document.getElementById('table-body').innerHTML = '<tr><td colspan="20" class="text-center py-8 text-gray-400">Memuat data...</td></tr>';
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    
+    const text = await res.text();
+    const rows = parseCSV(text);
+    headers = rows[0] || [];
+    rawData = rows.slice(1).filter(r => r.some(c => c));
+    filteredData = [...rawData];
+    currentPage = 1;
+    buildFilterCol();
+    renderTable();
+  } catch(e) {
+    console.error('Error loading data:', e);
+    document.getElementById('table-body').innerHTML = '<tr><td colspan="20" class="text-center py-8 text-red-400">Gagal memuat data: ' + e.message + '</td></tr>';
+  }
+}
+
+function buildFilterCol() {
+  const selAlamat = document.getElementById('filterAlamat');
+  const selRiwayat = document.getElementById('filterRiwayat');
+  const selSertifikat = document.getElementById('filterSertifikat');
+  
+  if (!selAlamat || !selRiwayat || !selSertifikat) return;
+  
+  selAlamat.innerHTML = '<option value="">-- Semua --</option>';
+  selRiwayat.innerHTML = '<option value="">-- Semua --</option>';
+  selSertifikat.innerHTML = '<option value="">-- Semua --</option>';
+  
+  const alamatIdx = headers.findIndex(h => h.toLowerCase().includes('alamat'));
+  const riwayatIdx = headers.findIndex(h => h.toLowerCase().includes('riwayat pelatihan'));
+  const sertifikatIdx = headers.findIndex(h => h.toLowerCase().includes('sertifikat'));
+  
+  if (alamatIdx >= 0) {
+    const vals = [...new Set(rawData.map(r => r[alamatIdx]).filter(Boolean))].sort();
+    vals.forEach(v => { selAlamat.innerHTML += `<option value="${v}">${v}</option>`; });
+  }
+  if (riwayatIdx >= 0) {
+    const vals = [...new Set(rawData.map(r => r[riwayatIdx]).filter(Boolean))].sort();
+    vals.forEach(v => { selRiwayat.innerHTML += `<option value="${v}">${v}</option>`; });
+  }
+  if (sertifikatIdx >= 0) {
+    const vals = [...new Set(rawData.map(r => r[sertifikatIdx]).filter(Boolean))].sort();
+    vals.forEach(v => { selSertifikat.innerHTML += `<option value="${v}">${v}</option>`; });
+  }
+}
+
+function applyFilter() {
+  const alamatVal = document.getElementById('filterAlamat')?.value || '';
+  const riwayatVal = document.getElementById('filterRiwayat')?.value || '';
+  const sertifikatVal = document.getElementById('filterSertifikat')?.value || '';
+  const search = document.getElementById('searchBox').value.toLowerCase();
+  
+  const alamatIdx = headers.findIndex(h => h.toLowerCase().includes('alamat'));
+  const riwayatIdx = headers.findIndex(h => h.toLowerCase().includes('riwayat pelatihan'));
+  const sertifikatIdx = headers.findIndex(h => h.toLowerCase().includes('sertifikat'));
+  
+  filteredData = rawData.filter(row => {
+    if (alamatIdx >= 0 && alamatVal && row[alamatIdx] !== alamatVal) return false;
+    if (riwayatIdx >= 0 && riwayatVal && row[riwayatIdx] !== riwayatVal) return false;
+    if (sertifikatIdx >= 0 && sertifikatVal && row[sertifikatIdx] !== sertifikatVal) return false;
+    if (search && !row.join(' ').toLowerCase().includes(search)) return false;
+    return true;
+  });
+  currentPage = 1;
+  renderTable();
+}
+
+function resetFilters() {
+  document.getElementById('filterAlamat').value = '';
+  document.getElementById('filterRiwayat').value = '';
+  document.getElementById('filterSertifikat').value = '';
+  document.getElementById('searchBox').value = '';
+  filteredData = [...rawData];
+  currentPage = 1;
+  renderTable();
+}
+
+function shouldHideColumn(header) {
+  const h = (header || '').toLowerCase();
+  if (h.includes('foto')) return false;
+  return h.includes('nik') || h.includes('tanggal lahir') || h.includes('nomor hp') || h.includes('no hp');
+}
+
+function getVisibleHeaders() {
+  return headers.map((h, i) => ({ header: h, index: i })).filter(x => !shouldHideColumn(x.header));
+}
+
+function isValidImageUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!(trimmed.startsWith('http://') || trimmed.startsWith('https://'))) return false;
+  try {
+    new URL(trimmed);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isImageColumn(header) {
+  const h = (header || '').toLowerCase();
+  return h.includes('foto') || h.includes('gambar') || h.includes('image') || h.includes('url gambar') || h.includes('url foto');
+}
+
+function renderTable() {
+  const perPageSel = document.getElementById('perPage').value;
+  const perPage = perPageSel === 'all' ? filteredData.length || 1 : parseInt(perPageSel);
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / perPage));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * perPage;
+  const pageData = filteredData.slice(start, start + perPage);
+  const visibleHeaders = getVisibleHeaders();
+
+  const thead = document.getElementById('table-head');
+  thead.innerHTML = visibleHeaders.map(x => `<th class="px-3 py-2 text-left whitespace-nowrap border-b">${x.header}</th>`).join('');
+
+  const tbody = document.getElementById('table-body');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="' + visibleHeaders.length + '" class="text-center py-8 text-gray-400">Tidak ada data</td></tr>';
+  } else {
+    tbody.innerHTML = '';
+    pageData.forEach((row, rowIdx) => {
+      const tr = document.createElement('tr');
+      tr.className = 'border-b hover:bg-blue-50';
+      row.forEach((cell, i) => {
+        if (shouldHideColumn(headers[i])) return;
+        const td = document.createElement('td');
+        td.className = 'px-3 py-2';
+        
+        if (isImageColumn(headers[i])) {
+          if (isValidImageUrl(cell)) {
+            const thumbnailSrc = cleanImageUrl(cell, 120);
+            const fullResolutionSrc = cleanImageUrl(cell, 800);
+            const img = document.createElement('img');
+            img.src = thumbnailSrc;
+            img.alt = 'Gambar';
+            img.className = 'w-16 h-16 object-cover rounded cursor-pointer border hover:opacity-80 transition';
+            img.loading = 'lazy';
+            img.onclick = function() { openPopupFromUrl(fullResolutionSrc); };
+            img.onerror = function() { 
+              this.style.background = '#e5e7eb'; 
+              this.alt = 'Tidak tersedia';
+              this.style.cursor = 'default';
+            };
+            td.appendChild(img);
+          } else {
+            td.textContent = '-';
+            td.className = 'px-3 py-2 text-gray-400 text-xs';
+          }
+        } else {
+          td.textContent = cell || '-';
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('page-info').textContent = `Menampilkan ${start + 1}-${Math.min(start + perPage, filteredData.length)} dari ${filteredData.length} data`;
+  const pag = document.getElementById('pagination');
+  let pagHtml = '';
+  if (totalPages > 1) {
+    pagHtml += `<button onclick="goPage(${currentPage - 1})" class="px-2 py-1 rounded border ${currentPage === 1 ? 'opacity-30' : 'hover:bg-blue-100'}" ${currentPage === 1 ? 'disabled' : ''}>&laquo;</button>`;
+    for (let p = 1; p <= totalPages; p++) {
+      if (totalPages > 7 && Math.abs(p - currentPage) > 2 && p !== 1 && p !== totalPages) {
+        if (p === currentPage - 3 || p === currentPage + 3) pagHtml += '<span class="px-1">...</span>';
+        continue;
+      }
+      pagHtml += `<button onclick="goPage(${p})" class="px-2 py-1 rounded border ${p === currentPage ? 'bg-blue-600 text-white' : 'hover:bg-blue-100'}">${p}</button>`;
+    }
+    pagHtml += `<button onclick="goPage(${currentPage + 1})" class="px-2 py-1 rounded border ${currentPage === totalPages ? 'opacity-30' : 'hover:bg-blue-100'}" ${currentPage === totalPages ? 'disabled' : ''}>&raquo;</button>`;
+  }
+  pag.innerHTML = pagHtml;
+}
+
+function goPage(p) {
+  const perPageSel = document.getElementById('perPage').value;
+  const perPage = perPageSel === 'all' ? filteredData.length : parseInt(perPageSel);
+  const totalPages = Math.ceil(filteredData.length / perPage);
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  renderTable();
+}
+
+function openPopupFromUrl(url) {
+  if (!url || typeof url !== 'string' || !isValidImageUrl(url)) {
+    console.error('Invalid image URL:', url);
+    return;
+  }
+  // Tetap gunakan resolusi besar (w800) untuk popup window
+  document.getElementById('popup-img').src = cleanImageUrl(url, 800);
+  document.getElementById('popup').classList.remove('hidden');
+}
+
+function closePopup(e) {
+  if (e && e.target !== document.getElementById('popup')) return;
+  document.getElementById('popup').classList.add('hidden');
+  if (!e) document.getElementById('popup').classList.add('hidden');
+}
+
+const TAB_TITLES = {
+  tk: 'Tenaga Kerja Konstruksi',
+  pt: 'Pegawai Terampil',
+  smkk: 'Pelatihan SMKK',
+  tbg: 'Pelatihan Tukang Bangunan Gedung',
+  tpbg: 'Pelatihan Tukang Plester Bangunan Gedung',
+  tbr: 'Pelatihan Tukang Teknis Baja Ringan',
+  ppj: 'Pelatihan Pengawas Pelaksana Jalan',
+  pbg: 'Pelatihan Pengawas Bangunan Gedung',
+  mk: 'Pelatihan Manajemen Konstruksi',
+  tc: 'Pelatihan Tukang Cat',
+  sv: 'Pelatihan Surveyor',
+  tu: 'Pelatihan Tukang Ubin/Mortar'
+};
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('dropdown-pelatihan').classList.remove('show');
+  
+  ['home','tk','pt','info'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) { el.className = (t === tab ? 'tab-active' : 'tab-inactive') + ' px-4 py-2 rounded-lg text-sm font-semibold transition'; }
+  });
+  
+  const pelBtn = document.getElementById('tab-pelatihan');
+  const pelTabs = ['smkk','tbg','tpbg','tbr','ppj','pbg','mk','tc','sv','tu'];
+  const isDynamicTab = Object.keys(DYNAMIC_SHEETS).includes(tab);
+  
+  if (pelTabs.includes(tab) || isDynamicTab) {
+    pelBtn.className = 'tab-active px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1';
+    ['home','tk','pt','info'].forEach(t => { const el = document.getElementById('tab-' + t); if (el) el.className = 'tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition'; });
+  } else {
+    pelBtn.className = 'tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1';
+  }
+
+  if (tab === 'home') {
+    document.getElementById('home-view').classList.remove('hidden');
+    document.getElementById('table-view').classList.add('hidden');
+    document.getElementById('info-view').classList.add('hidden');
+    loadHomeData();
+  } else if (tab === 'info') {
+    document.getElementById('home-view').classList.add('hidden');
+    document.getElementById('table-view').classList.add('hidden');
+    document.getElementById('info-view').classList.remove('hidden');
+    loadInfografis();
+  } else {
+    document.getElementById('home-view').classList.add('hidden');
+    document.getElementById('table-view').classList.remove('hidden');
+    document.getElementById('info-view').classList.add('hidden');
+    
+    let tabTitle = TAB_TITLES[tab];
+    if (!tabTitle && DYNAMIC_SHEETS[tab]) {
+      tabTitle = DYNAMIC_SHEETS[tab].name;
+    }
+    
+    document.getElementById('table-title').textContent = tabTitle || tab;
+    loadData(tab);
+  }
+}
+
+async function loadInfografis() {
+  const url = SOURCES['info'];
+  try {
+    const res = await fetch(url);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    const headers = rows[0] || [];
+    const data = rows.slice(1).filter(r => r.some(c => c));
+
+    const alamatIdx = headers.findIndex(h => h.toLowerCase().includes('alamat'));
+    const pelatihanIdx = headers.findIndex(h => h.toLowerCase().includes('riwayat pelatihan'));
+    const sertifikatIdx = headers.findIndex(h => h.toLowerCase().includes('sertifikat'));
+
+    if (alamatIdx >= 0) {
+      const alamatCounts = {};
+      data.forEach(row => {
+        const alamat = row[alamatIdx]?.trim() || 'Tidak ada';
+        alamatCounts[alamat] = (alamatCounts[alamat] || 0) + 1;
+      });
+      const topAlamat = Object.entries(alamatCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const chartAlamatHtml = topAlamat.map(([k, v]) => 
+        `<div class="mb-3 text-left">
+          <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${k}</span><span class="text-blue-600 font-bold">${v}</span></div>
+          <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:${v/Math.max(...topAlamat.map(x=>x[1]))*100}%"></div></div>
+        </div>`
+      ).join('');
+      document.getElementById('chart-alamat').innerHTML = chartAlamatHtml || '<p class="text-gray-500">Tidak ada data</p>';
+    }
+
+    if (pelatihanIdx >= 0) {
+      const pelatihanCounts = {};
+      data.forEach(row => {
+        const pelatihan = row[pelatihanIdx]?.trim() || 'Tidak ada';
+        pelatihanCounts[pelatihan] = (pelatihanCounts[pelatihan] || 0) + 1;
+      });
+      const topPelatihan = Object.entries(pelatihanCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const chartPelatihanHtml = topPelatihan.map(([k, v]) => 
+        `<div class="mb-3 text-left">
+          <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${k}</span><span class="text-green-600 font-bold">${v}</span></div>
+          <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:${v/Math.max(...topPelatihan.map(x=>x[1]))*100}%"></div></div>
+        </div>`
+      ).join('');
+      document.getElementById('chart-pelatihan').innerHTML = chartPelatihanHtml || '<p class="text-gray-500">Tidak ada data</p>';
+    }
+
+    if (sertifikatIdx >= 0) {
+      const sertifikatCounts = {};
+      data.forEach(row => {
+        const sertifikat = row[sertifikatIdx]?.trim() || 'Tidak ada';
+        sertifikatCounts[sertifikat] = (sertifikatCounts[sertifikat] || 0) + 1;
+      });
+      const topSertifikat = Object.entries(sertifikatCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const chartSertifikatHtml = topSertifikat.map(([k, v]) => 
+        `<div class="mb-3 text-left">
+          <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${k}</span><span class="text-purple-600 font-bold">${v}</span></div>
+          <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:${v/Math.max(...topSertifikat.map(x=>x[1]))*100}%"></div></div>
+        </div>`
+      ).join('');
+      document.getElementById('chart-sertifikat').innerHTML = chartSertifikatHtml || '<p class="text-gray-500">Tidak ada data</p>';
+    }
+  } catch(e) {
+    document.getElementById('chart-alamat').innerHTML = '<p class="text-red-400 text-sm">Error memuat data</p>';
+  }
+}
+
+function toggleDropdown() {
+  document.getElementById('dropdown-pelatihan').classList.toggle('show');
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#tab-pelatihan') && !e.target.closest('#dropdown-pelatihan')) {
+    document.getElementById('dropdown-pelatihan').classList.remove('show');
+  }
+});
+
+function updateDropdownMenu() {
+  const dropdown = document.getElementById('dropdown-pelatihan');
+  const dynamicBtns = [...dropdown.querySelectorAll('[data-dynamic="true"]')];
+  dynamicBtns.forEach(btn => btn.remove());
+  
+  Object.entries(DYNAMIC_SHEETS).forEach(([key, data], idx) => {
+    const btn = document.createElement('button');
+    btn.textContent = data.name;
+    btn.className = `px-4 py-2 text-left text-sm hover:bg-blue-50 ${idx === 0 ? 'border-t' : ''}`;
+    btn.setAttribute('data-dynamic', 'true');
+    btn.onclick = () => switchTab(key);
+    dropdown.appendChild(btn);
+  });
+}
+
+const defaultConfig = {
+  header_logo: 'https://storage.tally.so/private/LOGO-SI-TERTIB.png?id=NELlOl&accessToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Ik5FTGxPbCIsImZvcm1JZCI6ImFRQURseSIsImlhdCI6MTc3OTAzMzY2Mn0.UAW3oh9arUr-WLyzNFvlULwaDlWQ56oOVEVVZLyMqwc&signature=7405f0900fd5e9fd75003b0441ed1d4e3d69758a6121afe800f5110e0847f496',
+  header_title: 'SI TERTIB',
+  footer_text: '© 2026. Database SI TERTIB. Bina Konstruksi Dinas PU Kota Bandar Lampung. Semua hak dilindungi.',
+  background_color: '#f3f4f6',
+  header_color: '#1d4ed8',
+  text_color: '#1e293b',
+  primary_action: '#1e40af',
+  secondary_action: '#ef4444',
+  font_family: 'Plus Jakarta Sans',
+  font_size: 14
+};
+
+const configHandler = {
+  onDataChanged: async (data) => {
+    if (data && data.length > 0) {
+      const configMap = {};
+      data.forEach(record => {
+        if (record.config_key && record.config_value) {
+          configMap[record.config_key] = record.config_value;
+        }
+      });
+      
+      if (configMap.header_logo) defaultConfig.header_logo = configMap.header_logo;
+      if (configMap.header_title) defaultConfig.header_title = configMap.header_title;
+      if (configMap.footer_text) defaultConfig.footer_text = configMap.footer_text;
+      if (configMap.background_color) defaultConfig.background_color = configMap.background_color;
+      if (configMap.header_color) defaultConfig.header_color = configMap.header_color;
+      if (configMap.text_color) defaultConfig.text_color = configMap.text_color;
+      if (configMap.primary_action) defaultConfig.primary_action = configMap.primary_action;
+      if (configMap.secondary_action) defaultConfig.secondary_action = configMap.secondary_action;
+      if (configMap.font_family) defaultConfig.font_family = configMap.font_family;
+      if (configMap.font_size) defaultConfig.font_size = parseInt(configMap.font_size);
+    }
+  }
+};
+
+async function initDataSDK() {
+  const initResult = await window.dataSdk.init(configHandler);
+  if (!initResult.isOk) {
+    console.warn('Error initializing Data SDK - proceeding with fallback parameters');
+  }
+}
+
+async function loadHomeData() {
+  const url = SOURCES['home'];
+  if (!url) return;
+  document.getElementById('home-table-body').innerHTML = '<tr><td colspan="20" class="text-center py-8 text-gray-400">Memuat data...</td></tr>';
+  try {
+    const res = await fetch(url);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    const homeHeaders = rows[0] || [];
+    const homeRawData = rows.slice(1).filter(r => r.some(c => c));
+    
+    window.homeHeaders = homeHeaders;
+    window.homeRawData = homeRawData;
+    window.homeFilteredData = [...homeRawData];
+    window.homeCurrentPage = 1;
+    
+    buildHomeFilterCol();
+    renderHomeTable();
+  } catch(e) {
+    document.getElementById('home-table-body').innerHTML = '<tr><td colspan="20" class="text-center py-8 text-red-400">Gagal memuat data</td></tr>';
+  }
+}
+
+function buildHomeFilterCol() {
+  const sel_alamat = document.getElementById('homeFilterAlamat');
+  const sel_status = document.getElementById('homeFilterStatus');
+  const sel_riwayat = document.getElementById('homeFilterRiwayat');
+  const sel_sertifikat = document.getElementById('homeFilterSertifikat');
+  
+  sel_alamat.innerHTML = '<option value="">-- Semua --</option>';
+  sel_status.innerHTML = '<option value="">-- Semua --</option>';
+  sel_riwayat.innerHTML = '<option value="">-- Semua --</option>';
+  sel_sertifikat.innerHTML = '<option value="">-- Semua --</option>';
+  
+  const alamatIdx = window.homeHeaders.findIndex(h => h.toLowerCase().includes('alamat'));
+  const statusIdx = window.homeHeaders.findIndex(h => h.toLowerCase().includes('status'));
+  const riwayatIdx = window.homeHeaders.findIndex(h => h.toLowerCase().includes('riwayat pelatihan'));
+  const sertifikatIdx = window.homeHeaders.findIndex(h => h.toLowerCase().includes('sertifikat'));
+  
+  if (alamatIdx >= 0) {
+    const vals = [...new Set(window.homeRawData.map(r => r[alamatIdx]).filter(Boolean))].sort();
+    vals.forEach(v => { sel_alamat.innerHTML += `<option value="${v}">${v}</option>`; });
+  }
+  if (statusIdx >= 0) {
+    const vals = [...new Set(window.homeRawData.map(r => r[statusIdx]).filter(Boolean))].sort();
+    vals.forEach(v => { sel_status.innerHTML += `<option value="${v}">${v}</option>`; });
+  }
+  if (riwayatIdx >= 0) {
+    const vals = [...new Set(window.homeRawData.map(r => r[riwayatIdx]).filter(Boolean))].sort();
+    vals.forEach(v => { sel_riwayat.innerHTML += `<option value="${v}">${v}</option>`; });
+  }
+  if (sertifikatIdx >= 0) {
+    const vals = [...new Set(window.homeRawData.map(r => r[sertifikatIdx]).filter(Boolean))].sort();
+    vals.forEach(v => { sel_sertifikat.innerHTML += `<option value="${v}">${v}</option>`; });
+  }
+}
+
+function applyHomeFilter() {
+  const alamatVal = document.getElementById('homeFilterAlamat').value;
+  const statusVal = document.getElementById('homeFilterStatus').value;
+  const riwayatVal = document.getElementById('homeFilterRiwayat').value;
+  const sertifikatVal = document.getElementById('homeFilterSertifikat').value;
+  const search = document.getElementById('homeSearchBox').value.toLowerCase();
+  
+  const alamatIdx = window.homeHeaders.findIndex(h => h.toLowerCase().includes('alamat'));
+  const statusIdx = window.homeHeaders.findIndex(h => h.toLowerCase().includes('status'));
+  const riwayatIdx = window.homeHeaders.findIndex(h => h.toLowerCase().includes('riwayat pelatihan'));
+  const sertifikatIdx = window.homeHeaders.findIndex(h => h.toLowerCase().includes('sertifikat'));
+  
+  window.homeFilteredData = window.homeRawData.filter(row => {
+    if (alamatIdx >= 0 && alamatVal && row[alamatIdx] !== alamatVal) return false;
+    if (statusIdx >= 0 && statusVal && row[statusIdx] !== statusVal) return false;
+    if (riwayatIdx >= 0 && riwayatVal && row[riwayatIdx] !== riwayatVal) return false;
+    if (sertifikatIdx >= 0 && sertifikatVal && row[sertifikatIdx] !== sertifikatVal) return false;
+    if (search && !row.join(' ').toLowerCase().includes(search)) return false;
+    return true;
+  });
+  window.homeCurrentPage = 1;
+  renderHomeTable();
+}
+
+function resetHomeFilters() {
+  document.getElementById('homeFilterAlamat').value = '';
+  document.getElementById('homeFilterStatus').value = '';
+  document.getElementById('homeFilterRiwayat').value = '';
+  document.getElementById('homeFilterSertifikat').value = '';
+  document.getElementById('homeSearchBox').value = '';
+  window.homeFilteredData = [...window.homeRawData];
+  window.homeCurrentPage = 1;
+  renderHomeTable();
+}
+
+function renderHomeTable() {
+  const perPageSel = document.getElementById('homePerPage').value;
+  const perPage = perPageSel === 'all' ? window.homeFilteredData.length || 1 : parseInt(perPageSel);
+  const totalPages = Math.max(1, Math.ceil(window.homeFilteredData.length / perPage));
+  if (window.homeCurrentPage > totalPages) window.homeCurrentPage = totalPages;
+  const start = (window.homeCurrentPage - 1) * perPage;
+  const pageData = window.homeFilteredData.slice(start, start + perPage);
+  const visibleHeaders = window.homeHeaders.map((h, i) => ({ header: h, index: i })).filter(x => !shouldHideColumn(x.header));
+
+  const thead = document.getElementById('home-table-head');
+  thead.innerHTML = visibleHeaders.map(x => `<th class="px-3 py-2 text-left whitespace-nowrap border-b">${x.header}</th>`).join('');
+
+  const tbody = document.getElementById('home-table-body');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="' + visibleHeaders.length + '" class="text-center py-8 text-gray-400">Tidak ada data</td></tr>';
+  } else {
+    tbody.innerHTML = '';
+    pageData.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.className = 'border-b hover:bg-blue-50';
+      row.forEach((cell, i) => {
+        if (shouldHideColumn(window.homeHeaders[i])) return;
+        const td = document.createElement('td');
+        td.className = 'px-3 py-2';
+        
+        if (isImageColumn(window.homeHeaders[i])) {
+          if (isValidImageUrl(cell)) {
+            const thumbnailSrc = cleanImageUrl(cell, 120);
+            const fullResolutionSrc = cleanImageUrl(cell, 800);
+            const img = document.createElement('img');
+            img.src = thumbnailSrc;
+            img.alt = 'Gambar';
+            img.className = 'w-16 h-16 object-cover rounded cursor-pointer border hover:opacity-80 transition';
+            img.loading = 'lazy';
+            img.onclick = function() { openPopupFromUrl(fullResolutionSrc); };
+            img.onerror = function() { 
+              this.style.background = '#e5e7eb'; 
+              this.alt = 'Tidak tersedia';
+              this.style.cursor = 'default';
+            };
+            td.appendChild(img);
+          } else {
+            td.textContent = '-';
+            td.className = 'px-3 py-2 text-gray-400 text-xs';
+          }
+        } else {
+          td.textContent = cell || '-';
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('home-page-info').textContent = `Menampilkan ${start + 1}-${Math.min(start + perPage, window.homeFilteredData.length)} dari ${window.homeFilteredData.length} data`;
+  const pag = document.getElementById('home-pagination');
+  let pagHtml = '';
+  if (totalPages > 1) {
+    pagHtml += `<button onclick="goHomePage(${window.homeCurrentPage - 1})" class="px-2 py-1 rounded border ${window.homeCurrentPage === 1 ? 'opacity-30' : 'hover:bg-blue-100'}" ${window.homeCurrentPage === 1 ? 'disabled' : ''}>&laquo;</button>`;
+    for (let p = 1; p <= totalPages; p++) {
+      if (totalPages > 7 && Math.abs(p - window.homeCurrentPage) > 2 && p !== 1 && p !== totalPages) {
+        if (p === window.homeCurrentPage - 3 || p === window.homeCurrentPage + 3) pagHtml += '<span class="px-1">...</span>';
+        continue;
+      }
+      pagHtml += `<button onclick="goHomePage(${p})" class="px-2 py-1 rounded border ${p === window.homeCurrentPage ? 'bg-blue-600 text-white' : 'hover:bg-blue-100'}">${p}</button>`;
+    }
+    pagHtml += `<button onclick="goHomePage(${window.homeCurrentPage + 1})" class="px-2 py-1 rounded border ${window.homeCurrentPage === totalPages ? 'opacity-30' : 'hover:bg-blue-100'}" ${window.homeCurrentPage === totalPages ? 'disabled' : ''}>&raquo;</button>`;
+  }
+  pag.innerHTML = pagHtml;
+}
+
+function goHomePage(p) {
+  const perPageSel = document.getElementById('homePerPage').value;
+  const perPage = perPageSel === 'all' ? window.homeFilteredData.length : parseInt(perPageSel);
+  const totalPages = Math.ceil(window.homeFilteredData.length / perPage);
+  if (p < 1 || p > totalPages) return;
+  window.homeCurrentPage = p;
+  renderHomeTable();
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    const logoImg = document.getElementById('header-logo');
+    if (config.header_logo && config.header_logo.trim().startsWith('http')) {
+      logoImg.src = config.header_logo.trim();
+      logoImg.style.display = 'block';
+    } else {
+      logoImg.style.display = 'none';
+    }
+    document.getElementById('header-title').textContent = config.header_title || defaultConfig.header_title;
+    document.getElementById('app-footer').textContent = config.footer_text || defaultConfig.footer_text;
+    document.getElementById('app-header').style.backgroundColor = config.header_color || defaultConfig.header_color;
+    document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+    document.body.style.fontFamily = `${config.font_family || defaultConfig.font_family}, sans-serif`;
+    const base = config.font_size || defaultConfig.font_size;
+    document.body.style.fontSize = base + 'px';
+    
+    await saveConfigToSheet(config);
+  },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.header_color || defaultConfig.header_color, set: (v) => { config.header_color = v; window.elementSdk.setConfig({ header_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.primary_action || defaultConfig.primary_action, set: (v) => { config.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); } },
+      { get: () => config.secondary_action || defaultConfig.secondary_action, set: (v) => { config.secondary_action = v; window.elementSdk.setConfig({ secondary_action: v }); } },
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } },
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['header_logo', config.header_logo || defaultConfig.header_logo],
+    ['header_title', config.header_title || defaultConfig.header_title],
+    ['footer_text', config.footer_text || defaultConfig.footer_text],
+  ])
+});
+
+async function saveConfigToSheet(config) {
+  const configToSave = [
+    { config_key: 'header_logo', config_value: config.header_logo || defaultConfig.header_logo },
+    { config_key: 'header_title', config_value: config.header_title || defaultConfig.header_title },
+    { config_key: 'footer_text', config_value: config.footer_text || defaultConfig.footer_text },
+    { config_key: 'background_color', config_value: config.background_color || defaultConfig.background_color },
+    { config_key: 'header_color', config_value: config.header_color || defaultConfig.header_color },
+    { config_key: 'text_color', config_value: config.text_color || defaultConfig.text_color },
+    { config_key: 'primary_action', config_value: config.primary_action || defaultConfig.primary_action },
+    { config_key: 'secondary_action', config_value: config.secondary_action || defaultConfig.secondary_action },
+    { config_key: 'font_family', config_value: config.font_family || defaultConfig.font_family },
+    { config_key: 'font_size', config_value: String(config.font_size || defaultConfig.font_size) },
+  ];
+  
+  for (const record of configToSave) {
+    const result = await window.dataSdk.create(record);
+    if (!result.isOk) {
+      console.warn('Error saving config to sheet:', result.error);
+    }
+  }
+}
+
+// Inisialisasi dalam urutan yang benar
+(async () => {
+  console.log('🚀 Starting initialization...');
+  
+  try {
+    lucide.createIcons();
+    console.log('✅ Lucide icons loaded');
+  } catch(e) {
+    console.error('❌ Error loading Lucide:', e);
+  }
+  
+  try {
+    await initDataSDK();
+    console.log('✅ Data SDK initialized');
+  } catch(e) {
+    console.error('❌ Error initializing Data SDK:', e);
+  }
+  
+  try {
+    console.log('⏳ Loading CONFIG sheet...');
+    await loadConfigSheet();
+    console.log('✅ CONFIG sheet loaded');
+  } catch(e) {
+    console.error('❌ Error loading CONFIG sheet:', e);
+  }
+  
+  try {
+    initDynamicTabs();
+    console.log('✅ Dynamic tabs initialized');
+  } catch(e) {
+    console.error('❌ Error initializing dynamic tabs:', e);
+  }
+  
+  try {
+    switchTab('home');
+    console.log('✅ Switched to home tab');
+  } catch(e) {
+    console.error('❌ Error switching tab:', e);
+  }
+  
+  console.log('🎉 Initialization complete!');
+})();
+</script>
+ </body>
+</html>
